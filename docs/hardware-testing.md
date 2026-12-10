@@ -64,6 +64,13 @@ must pass. Other useful modes are `midi`, `audio`, and `either`. `either` is
 appropriate on hosts where only one of the two device transports is routed.
 Use `--no-audio --evidence midi` on firmware before USB audio was added.
 
+The MIDI oracle has to match the firmware's sequencer note-out law. The
+default `--note-out event` expects every event's note byte (EP-133 OS 2.5.1).
+On EP-133 OS 2.6.1, pass `--note-out pad-map`: pads with no stored MIDI channel
+emit their note-map note instead (see
+[midi-reference.md](midi-reference.md#midi-output)). With the wrong law, cases
+fail only on `expected note …, got …` lines, and readback still passes.
+
 Select individual cases while diagnosing:
 
 ```sh
@@ -81,6 +88,7 @@ python3 tools/test_device_json.py --run --project 9 \
 | `pad_sound_design` | slot, trim start/end, sample BPM, amplitude, pitch and fraction, pan, attack, release, time mode, choke group, play mode, root note and MIDI channel | exact readback; every pad emits MIDI and audible signal; hard-left/right behavior is checked from per-hit stereo energy |
 | `automation_matrix` | all parameter IDs `0…11`, values at 0/mid/max, same-tick note/automation interleaving, velocity range | exact readback and ordered MIDI playback; USB signal confirms the lane matrix does not make the project wholly silent |
 | `fx_output_sidechain` | master FX type/X/Y, output compressor drive/speed, sidechain length/shape and source/destination routing | exact offsets in readback plus multi-group MIDI/audio playback |
+| `midi_note_out` | the same pad and event notes with and without a stored MIDI channel | emitted note numbers isolate the firmware's note-out law (`--note-out`) |
 | `supertone_pads` | Riddim engines and both saved knob values in 29-byte pad records | exact readback, emitted MIDI, and USB-audio output from three engines |
 | `loop_startup` | Riddim loop mode and 48-byte `live` bitmap | exact readback/reload and USB-audio response under external clock |
 | `settings_member` | BPM, every fader-base float, all group assignment addresses and base-value clamping | exact readback, reload and playback; **excluded by default because of the risk below** |

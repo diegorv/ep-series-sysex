@@ -340,6 +340,30 @@ def build_cases(reference, include_risky_settings=False, product="ep40"):
         },
     ))
 
+    # Single variable: the same pad and event notes with and without a stored
+    # MIDI channel, at distinct ticks. Isolates the sequencer note-out law
+    # (event note vs note-map note) that differs between OS releases.
+    cases.append(HardwareCase(
+        "midi_note_out",
+        "sequencer note-out for a pad with vs without its own MIDI channel",
+        {
+            "schema": "ep.project.v1",
+            "pads": [_pad(reference, "A", 10), _pad(reference, "B", 10, midiChannel=2)],
+            "patterns": [
+                {"id": "A01", "bars": 1, "events": [
+                    {"tick": 0, "pad": 10, "note": 60, "velocity": 100, "duration": 24},
+                    {"tick": 96, "pad": 10, "note": 64, "velocity": 100, "duration": 24},
+                ]},
+                {"id": "B01", "bars": 1, "events": [
+                    {"tick": 192, "pad": 10, "note": 60, "velocity": 100, "duration": 24},
+                    {"tick": 288, "pad": 10, "note": 64, "velocity": 100, "duration": 24},
+                ]},
+            ],
+            "scenes": [{"groupPatterns": [1, 1, 0, 0]}],
+            "song": [1],
+        },
+    ))
+
     if product == "ep40":
         cases.append(HardwareCase(
             "supertone_pads",

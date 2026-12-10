@@ -98,6 +98,17 @@ manual pad presses emit the pad-map notes above. Note output is a good guard
 rail for verifying generated projects. Pad MIDI channel is per-pad
 (pad-record byte 3).
 
+⚠ **EP-133 OS 2.6.1 changes the sequencer note-out law** (live-verified,
+`midi_note_out` HIL case). A pad whose stored MIDI channel is **0** now emits
+its **note-map note** (`36 + group*12 + offset` from the table above) for
+every sequenced event, ignoring the event note byte. Pitch does not move it:
+a pad with pitch +12 still emitted its map note. A pad with a stored channel
+of **1 or higher** still emits the event note, as on 2.5.1. Captured: pad A10
+without a channel played event notes 60 and 64 as 36 and 36. The same pad on
+B10 with channel 2 played them as 60 and 64. This matches the official OS 2.6
+notes: "pads without their own MIDI channel always send their MIDI note map
+note". The HIL runner models this with `--note-out pad-map`.
+
 ⚠ **Fader automation modulates the emitted MIDI** (live-verified EP-133
 2.5.1): pitch automation (param 1) at 32767 transposes note-out **+12
 semitones** (16384 = neutral), and velocity automation (param 10) scales

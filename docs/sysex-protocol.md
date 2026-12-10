@@ -147,6 +147,14 @@ both the EP-133 and the EP-40 — the version must then be attested from the
 device UI or a `.pak` backup's `meta.json` `device_version` field
 (see [pak-container.md](pak-container.md)).
 
+EP-133 OS 2.6.1 (observed): the identity reply is unchanged
+(`F0 7E 33 06 02 00 20 76 20 00 02 00 00 00 00 00 F7`, version bytes still
+zero). The GREET (`0x01`) reply does carry the version, as key/value fields
+including `os_version`, `sw_version` (both `2.6.1`) and `bl_version`
+(`1000.0.12`). It was read with the
+[ep133-krate](https://github.com/icherniukh/ep133-krate) client, because this
+repository does not parse GREET replies yet.
+
 Byte layouts change across firmware releases (e.g. `fx_settings` was 144 B in
 older public project TARs, 160 B on live 2.0.5+). Never diff captures across
 firmware versions unless the diff *is* the firmware comparison.

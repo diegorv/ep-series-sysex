@@ -264,7 +264,7 @@ def run_case(args, client, case, midi_in, midi_out, audio_device, artifact_dir,
     time.sleep(args.reload_settle)
 
     bpm = float(case.document.get("settings", {}).get("bpm", args.bpm))
-    expected = expected_note_ons(case.document, bpm=args.bpm)
+    expected = expected_note_ons(case.document, bpm=args.bpm, note_out=args.note_out)
     capture = drive_and_capture(
         midi_input=midi_in,
         midi_output=midi_out,
@@ -344,6 +344,10 @@ def parse_args():
     ap.add_argument("--trim-end", type=int, help="native frame length for an explicit sound slot")
     ap.add_argument("--case", action="append", dest="cases", help="run only named case (repeatable)")
     ap.add_argument("--bpm", type=float, default=120.0, help="external MIDI clock tempo")
+    ap.add_argument(
+        "--note-out", choices=("event", "pad-map"), default="event",
+        help="sequencer MIDI note-out law: event (EP-133 OS 2.5.1) or pad-map (OS 2.6.1)",
+    )
     ap.add_argument("--sample-rate", type=int, default=48000)
     ap.add_argument("--audio-preroll", type=float, default=0.20)
     ap.add_argument("--audio-tail", type=float, default=0.35)
@@ -401,6 +405,7 @@ def main():
         "midiOutput": midi_out,
         "audioDevice": audio_device,
         "evidence": args.evidence,
+        "noteOut": args.note_out,
         "cases": [],
         "restore": {"status": "not-attempted"},
     }

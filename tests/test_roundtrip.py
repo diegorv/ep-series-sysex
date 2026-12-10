@@ -288,7 +288,7 @@ def test_hardware_case_matrix_compiles_and_covers_json_surface():
     cases = build_cases(reference, include_risky_settings=True, product="ep40")
     assert {case.name for case in cases} == {
         "authoring_surface", "sparse_archive", "pad_sound_design",
-        "automation_matrix", "fx_output_sidechain", "supertone_pads",
+        "automation_matrix", "fx_output_sidechain", "midi_note_out", "supertone_pads",
         "loop_startup", "settings_member",
     }
     for case in cases:
@@ -446,6 +446,39 @@ def test_hardware_midi_oracle_checks_values_timing_channel_and_duration():
     captured[0].velocity = 100
     failures = compare_note_ons(captured, expected, timing_tolerance=0.02)
     assert any("velocity" in failure for failure in failures)
+
+
+def test_hardware_midi_oracle_pad_map_note_out():
+    # EP-133 OS 2.6.1 capture: pads with stored midiChannel 0 emit their MIDI
+    # note-map note (pitch does not transpose it); pads with a channel still
+    # emit the event note.
+    doc = {
+        "pads": [
+            {"group": "A", "pad": 10},
+            {"group": "A", "pad": 8, "pitch": 12},
+            {"group": "A", "pad": 12, "midiChannel": 1},
+            {"group": "B", "pad": 10, "midiChannel": 2},
+        ],
+        "patterns": [
+            {"id": "A01", "events": [
+                {"tick": 0, "pad": 10, "note": 61, "velocity": 100, "duration": 24},
+                {"tick": 96, "pad": 8, "note": 60, "velocity": 100, "duration": 24},
+                {"tick": 192, "pad": 12, "note": 62, "velocity": 100, "duration": 24},
+                {"tick": 288, "pad": 11, "note": 60, "velocity": 100, "duration": 24},
+            ]},
+            {"id": "C01", "events": [
+                {"tick": 0, "pad": 1, "note": 60, "velocity": 100, "duration": 24},
+            ]},
+            {"id": "B01", "events": [
+                {"tick": 384, "pad": 10, "note": 63, "velocity": 100, "duration": 24},
+            ]},
+        ],
+        "scenes": [{"groupPatterns": [1, 1, 1, 0]}],
+    }
+    notes = [(e["tick"], e["note"]) for e in expected_note_ons(doc, bpm=120, note_out="pad-map")]
+    assert notes == [(0, 36), (0, 69), (96, 40), (192, 62), (288, 37), (384, 63)], notes
+    legacy = [e["note"] for e in expected_note_ons(doc, bpm=120)]
+    assert sorted(legacy) == [60, 60, 60, 61, 62, 63], legacy
 
 
 # ---------------------------------------------------------------------------

@@ -84,6 +84,26 @@ semantics ([ep40.md](ep40.md)).
 Also **resolved as global (not in the archive)**: swing/timing (three
 byte-identical archives across swing moves) — bake swing into note ticks.
 
+## EP-133 OS 2.6.1 regression run
+
+One EP-133 on OS 2.6.1 (version read from the GREET reply; see
+[sysex-protocol.md](sysex-protocol.md#firmware-version--midi-universal-identity-request)),
+checked with this repository's tools and HIL suite:
+
+| Surface | Result on 2.6.1 |
+|---|---|
+| Identity request | Same reply shape as 2.5.x, version bytes still zero |
+| FILE: list sounds, metadata get, sound get, sound delete | Working |
+| FILE: project read (all 9 slots), write, byte readback, reload, checkpoint restore | Working; normalization of sparse archives as on 2.5.1 |
+| Project member sizes read from the device | Pads 27 B, `scenes` 712 B, `settings` 222 B, `fx_settings` 160 B, pattern header 4 B + 8 B/event |
+| HIL suite (`authoring_surface`, `sparse_archive`, `pad_sound_design`, `automation_matrix`, `fx_output_sidechain`, `midi_note_out`) | 6/6 with `--note-out pad-map`; with the default `event` oracle, 4 of the original 5 cases fail **only** on emitted note numbers |
+| Sequencer MIDI note-out | **Changed**: pads with stored MIDI channel 0 emit the note-map note; see [midi-reference.md](midi-reference.md#midi-output) |
+
+No firmware debug frame or SysEx rejection was seen. The member sizes come
+from projects that may have been saved under earlier firmware. The
+write/readback cases are the evidence that 2.6.1 accepts the format. The
+`settings_member` risky case was not run.
+
 ## Open questions
 
 ### Pattern member

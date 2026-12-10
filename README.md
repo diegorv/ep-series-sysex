@@ -13,7 +13,9 @@ than papered over. See [docs/coverage.md](docs/coverage.md) for the provenance m
 and the current frontier.
 
 **Firmware of record: OS 2.5.1.** Byte layouts can change across firmware
-releases; model-specific evidence is identified where it matters.
+releases; model-specific evidence is identified where it matters. An EP-133 on
+OS 2.6.1 passed a regression run with one behavior change in sequencer MIDI
+note-out (see [docs/coverage.md](docs/coverage.md#ep-133-os-261-regression-run)).
 
 > **Unofficial.** This project is not affiliated with or endorsed by Teenage
 > Engineering. EP-133, K.O. II, and EP-40 are trademarks of Teenage Engineering.

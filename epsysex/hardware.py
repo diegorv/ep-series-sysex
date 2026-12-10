@@ -314,9 +314,18 @@ def _cursor_scene(doc):
     return scenes[max(0, min(len(scenes), cursor) - 1)]
 
 
-def expected_note_ons(doc, bpm):
+# Archive pad number -> offset from the group's base note (A=36, B=48, C=60,
+# D=72) in the default MIDI note map; see docs/midi-reference.md.
+PAD_NOTE_OFFSET = {1: 9, 2: 10, 3: 11, 4: 6, 5: 7, 6: 8, 7: 3, 8: 4, 9: 5, 10: 0, 11: 1, 12: 2}
+
+
+def expected_note_ons(doc, bpm, note_out="event"):
     """Derive expected note-on messages for the CURSOR scene from authored
-    JSON (external MIDI start plays the cursor scene, not scene 1)."""
+    JSON (external MIDI start plays the cursor scene, not scene 1).
+
+    ``note_out="event"`` expects the authored event note (EP-133 OS 2.5.1).
+    ``note_out="pad-map"`` expects pads with stored ``midiChannel`` 0 to emit
+    their default note-map note instead, as captured on EP-133 OS 2.6.1."""
     patterns = {str(p["id"]).upper(): p for p in doc.get("patterns", [])}
     pads = {
         (str(p["group"]).upper(), int(p["pad"])): p
@@ -340,10 +349,13 @@ def expected_note_ons(doc, bpm):
             # their own laws. Assert duration only where the law is known.
             plain_oneshot = (int(pad.get("playMode", 0)) == 0
                              and int(pad.get("timeMode", 0)) == 0)
+            note = int(event.get("note", 60))
+            if note_out == "pad-map" and stored_channel == 0:
+                note = 36 + group_index * 12 + PAD_NOTE_OFFSET[pad_number]
             expected.append({
                 "tick": int(event["tick"]),
                 "time": int(event["tick"]) * 60.0 / (float(bpm) * 96.0),
-                "note": int(event.get("note", 60)),
+                "note": note,
                 "velocity": int(event.get("velocity", 100)),
                 "duration": (int(event["duration"]) * 60.0 / (float(bpm) * 96.0)
                              if plain_oneshot else None),
